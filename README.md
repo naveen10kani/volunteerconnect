@@ -17,9 +17,12 @@ python manage.py test planner             # 40+ checks incl. overlap, capacity, 
 Demo users (all share DEMO_PASSWORD): `organizer_maya`, `lead_north`, `lead_south`, `vol01`…`vol10`, `admin_demo`.
 
 ## Deploy on Render
+**Live:** https://volunteerconnect-3t2p.onrender.com · **Repo:** https://github.com/naveen10kani/volunteerconnect
+
 1. Push this folder to GitHub (include `planner/migrations/`).
-2. Render → New → **Blueprint** → select the repo (uses `render.yaml`: web service + Postgres, generated SECRET_KEY and DEMO_PASSWORD).
-3. Open the service **Environment** tab to read `DEMO_PASSWORD` (also shown on the login page while `DEMO_MODE=1`). Set `DEMO_MODE=0` for real use.
+2. Render → New → **Blueprint** → select the repo (`render.yaml`: free Python web service, `./build.sh` to build, `migrate + seed_demo` before `gunicorn`, health check on `/health/`).
+3. No database is required: SQLite ships inside the build artifact and is re-migrated + re-seeded on **every boot**, so a freshly provisioned free instance always comes up with demo data. Set `DATABASE_URL` to a managed Postgres when you need durable data.
+4. Demo logins use `DEMO_PASSWORD` (`volunteer-demo-2026`) and are listed on the login page while `DEMO_MODE=1`. Set `DEMO_MODE=0` for real use.
 
 ## UI highlights
 
