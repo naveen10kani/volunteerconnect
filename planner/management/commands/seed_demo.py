@@ -33,9 +33,12 @@ class Command(BaseCommand):
             u, created = User.objects.get_or_create(username=name)
             if created:
                 u.set_password(pw)
-                u.is_superuser = u.is_staff = superuser
+            if superuser:
+                u.is_superuser = u.is_staff = True
+            if created or superuser:
                 u.save()
-            p = u.profile
+            # Never assume the post_save signal fired: create the profile if missing.
+            p, _ = Profile.objects.get_or_create(user=u, defaults={"role": role})
             p.role, p.display_name = role, display
             p.save()
             return u
