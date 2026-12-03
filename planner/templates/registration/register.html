@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth one">
+  <div class="panel auth-card">
+    <h2>Create your volunteer account</h2>
+    <p class="muted">Use a nickname. We never ask for addresses, IDs or health details.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% for f in form %}<label>{{ f.label }}{{ f }}{% for e in f.errors %}<span class="err">{{ e }}</span>{% endfor %}{% if f.help_text %}<small class="muted">{{ f.help_text|safe }}</small>{% endif %}</label>{% endfor %}
+      <button class="btn block" type="submit">Create account</button>
+    </form>
+    <p class="muted">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}

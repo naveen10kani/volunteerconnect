@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}{% if obj %}Edit event{% else %}New event{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if obj %}Edit event{% else %}New event{% endif %}</h1></div>
+<form class="panel formgrid" method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<p class="err">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  {% for f in form %}<label>{{ f.label }}{{ f }}{% for e in f.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>{% endfor %}
+  <div class="form-actions"><button class="btn" type="submit">Save event</button><a class="btn ghost" href="{% url "events" %}">Cancel</a></div>
+</form>
+{% endblock %}

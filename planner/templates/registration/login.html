@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="auth">
+  <span class="hero-orb a" aria-hidden="true"></span><span class="hero-orb b" aria-hidden="true"></span>
+  <div class="auth-hero" data-reveal>
+    <p class="eyebrow"><i></i>Live shift planner</p>
+    <h1>Every seat on every shift, updated the moment it changes.</h1>
+    <p>Sign up in one tap, never double-book, and watch vacancies flip live across every browser in the room.</p>
+    <div class="board" aria-hidden="true">
+      <span class="floaty f1"><span class="fchip"><b>12</b> seats open now</span></span>
+      <span class="floaty f2"><span class="fchip"><b>3</b> zones live</span></span>
+      <div class="board-cap"><i></i>North gate · live board <span>auto</span></div>
+      <div class="board-row"><span>Registration desk · North gate</span><span class="tile">2</span></div>
+      <div class="board-row"><span>First aid · North gate</span><span class="tile warn">1</span></div>
+      <div class="board-row"><span>Stage crew · Main hall</span><span class="tile full">0</span></div>
+    </div>
+    <div class="feature-list">
+      <div class="feature"><span class="fi"><svg class="ico" aria-hidden="true"><use href="#i-seat"/></svg></span><span><b>Capacity that behaves</b>Last seat is a race — one confirmed, everyone else waitlisted, no double-booking.</span></div>
+      <div class="feature"><span class="fi"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span><span><b>Roles & audit trail</b>Zone leads manage their zone, organizers manage everything — every change is logged.</span></div>
+      <div class="feature"><span class="fi"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></span><span><b>Live updates</b>A version counter ticks on every accepted change; open two browsers and watch.</span></div>
+    </div>
+  </div>
+  <div class="panel auth-card" data-reveal>
+    <h2>Sign in</h2>
+    <form method="post" novalidate>{% csrf_token %}
+      {% if form.errors %}<p class="err">That username and password don't match. Check both and try again.</p>{% endif %}
+      <label>Username<input name="username" autocomplete="username" required id="id_username" autofocus></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn block" type="submit">Sign in <svg class="ico sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </form>
+    <p class="muted">New volunteer? <a href="{% url 'register' %}">Create an account</a></p>
+    {% if DEMO_MODE %}
+    <div class="demo"><small>Demo accounts — tap to fill username</small>
+      <div class="chips">
+        <button type="button" class="chip" data-fill="organizer_maya">Organizer</button>
+        <button type="button" class="chip" data-fill="lead_north">Zone lead</button>
+        <button type="button" class="chip" data-fill="vol01">Volunteer</button>
+        <button type="button" class="chip" data-fill="vol02">Volunteer 2</button>
+        <button type="button" class="chip" data-fill="admin_demo">Admin</button>
+      </div>
+      {% if DEMO_PASSWORD %}<small>Password for all demo accounts: <code>{{ DEMO_PASSWORD }}</code></small>{% endif %}
+    </div>{% endif %}
+  </div>
+</section>
+{% endblock %}

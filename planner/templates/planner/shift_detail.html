@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}{{ s.title }}{% endblock %}
+{% block content %}
+<a class="muted back" href="{% url 'shifts' %}">← All shifts</a>
+<div class="page-head" style="--zone:{{ s.zone.color }}" data-reveal>
+  <div><span class="zone-tag"><svg class="ico sm" aria-hidden="true"><use href="#i-pin"/></svg> {{ s.zone.name }}</span><h1>{{ s.title }}</h1>
+  <p class="muted">{{ s.event.title }}{% if s.event.venue %} at {{ s.event.venue }}{% endif %} · {{ s.start|date:"D j M, H:i" }}–{{ s.end|date:"H:i" }}</p></div>
+</div>
+<div id="live" data-partial-url="{% url 'shift_detail' s.id %}?partial=1">{% include "planner/_detail_live.html" %}</div>
+{% endblock %}

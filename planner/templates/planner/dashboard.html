@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head" data-reveal>
+  <div>
+    <p class="muted" style="margin:0">{{ greeting }},</p>
+    <h1>{{ user.profile.name }} <span aria-hidden="true">👋</span></h1>
+    <p class="muted">{% if user.profile.is_staffish %}Here's how the roster stands right now — every number refreshes on its own.{% else %}Your shifts and what's open right now.{% endif %}</p>
+  </div>
+  {% if user.profile.is_staffish %}<a class="btn" href="{% url 'shift_new' %}"><svg class="ico sm" aria-hidden="true"><use href="#i-plus"/></svg>New shift</a>
+  {% else %}<a class="btn" href="{% url 'shifts' %}"><svg class="ico sm" aria-hidden="true"><use href="#i-search"/></svg>Browse shifts</a>{% endif %}
+</div>
+<div id="live" data-partial-url="{% url 'dashboard' %}?partial=1">{% include "planner/_dash_live.html" %}</div>
+{% endblock %}

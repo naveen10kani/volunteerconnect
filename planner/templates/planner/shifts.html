@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Shifts{% endblock %}
+{% block content %}
+<div class="page-head" data-reveal>
+  <div><h1>Shift board</h1><p class="muted">Seats update live. Sign up in one tap; clashing or unapproved shifts are blocked for you.</p></div>
+  <div class="head-actions">
+    <span class="count-pill" id="result-count"><i></i> </span>
+    <select id="sort" aria-label="Sort shifts">
+      <option value="server">Sort: soonest</option>
+      <option value="seats">Sort: most open seats</option>
+      <option value="title">Sort: A–Z</option>
+    </select>
+    <div class="seg" role="group" aria-label="View style">
+      <button type="button" data-view="list" aria-pressed="true"><svg class="ico sm" aria-hidden="true"><use href="#i-list"/></svg>List</button>
+      <button type="button" data-view="grid" aria-pressed="false"><svg class="ico sm" aria-hidden="true"><use href="#i-grid"/></svg>Grid</button>
+    </div>
+    {% if user.profile.is_staffish %}<a class="btn" href="{% url 'shift_new' %}"><svg class="ico sm" aria-hidden="true"><use href="#i-plus"/></svg>New shift</a>{% endif %}
+  </div>
+</div>
+<form class="filters" id="filters" method="get" autocomplete="off" data-reveal>
+  <input type="search" name="q" placeholder="Search shifts, events, zones" value="{{ f.q }}" aria-label="Search">
+  <select name="zone" aria-label="Zone"><option value="">All zones</option>{% for z in zones %}<option value="{{ z.id }}" {% if f.zone == z.id|stringformat:"s" %}selected{% endif %}>{{ z.name }}</option>{% endfor %}</select>
+  <select name="event" aria-label="Event"><option value="">All events</option>{% for e in events %}<option value="{{ e.id }}" {% if f.event == e.id|stringformat:"s" %}selected{% endif %}>{{ e.title }}</option>{% endfor %}</select>
+  <select name="skill" aria-label="Role"><option value="">Any role</option>{% for k,l in skills %}<option value="{{ k }}" {% if f.skill == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="status" aria-label="Availability"><option value="">Any availability</option><option value="open" {% if f.status == "open" %}selected{% endif %}>Has open seats</option><option value="full" {% if f.status == "full" %}selected{% endif %}>Full</option><option value="mine" {% if f.status == "mine" %}selected{% endif %}>My shifts</option></select>
+  <input type="date" name="date" value="{{ f.date }}" aria-label="Date">
+</form>
+<div id="live" class="cards" data-partial-url="{% url 'shifts_partial' %}" data-use-filters="1">{% include "planner/_cards.html" %}</div>
+{% endblock %}

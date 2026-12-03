@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}My roles{% endblock %}
+{% block content %}
+<div class="page-head" data-reveal><div><h1>My roles</h1><p class="muted">Some shifts need an approved role. Request one and a coordinator will review it.</p></div></div>
+<section class="panel" data-reveal>{% for key,label,obj in skill_rows %}
+<div class="row"><span class="roster-row"><span class="ava"><svg class="ico sm" aria-hidden="true"><use href="#i-badge"/></svg></span><span><b>{{ label }}</b><small class="muted">{% if obj %}requested {{ obj.created_at|date:"j M H:i" }}{% else %}not requested yet{% endif %}</small></span></span>
+{% if obj %}<span class="pill {{ obj.status }}">{{ obj.get_status_display }}</span>
+{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="skill" value="{{ key }}"><button class="btn sm" type="submit">Request approval</button></form>{% endif %}</div>{% endfor %}</section>
+{% if user.profile.is_staffish %}
+<section class="panel" id="pending" data-reveal>
+  <h2 class="h-ico"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>Waiting for your decision</h2>
+{% for p in pending %}<div class="row"><span class="roster-row"><span class="ava">{{ p.user.profile.name|slice:":1"|upper }}</span><span><b>{{ p.user.profile.name }}</b><small class="muted">{{ p.get_skill_display }} · requested {{ p.created_at|date:"j M H:i" }}</small></span></span>
+<span class="btns"><form method="post" action="{% url 'act_decide_role' p.id %}">{% csrf_token %}<input type="hidden" name="decision" value="approve"><button class="btn sm" type="submit">Approve</button></form>
+<form method="post" action="{% url 'act_decide_role' p.id %}">{% csrf_token %}<input type="hidden" name="decision" value="reject"><button class="btn ghost sm" type="submit">Reject</button></form></span></div>
+{% empty %}<div class="empty"><span class="emo" aria-hidden="true">✅</span><h3>No pending role requests</h3><p>Approvals land here the moment a volunteer asks for a role.</p></div>{% endfor %}</section>{% endif %}
+{% endblock %}

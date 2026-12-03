@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}{% if obj %}Edit shift{% else %}New shift{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if obj %}Edit shift{% else %}New shift{% endif %}</h1></div>
+<form class="panel formgrid" method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<p class="err">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  {% for f in form %}<label>{{ f.label }}{{ f }}{% for e in f.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>{% endfor %}
+  <div class="form-actions"><button class="btn" type="submit">Save shift</button><a class="btn ghost" href="{% url 'shifts' %}">Cancel</a></div>
+</form>
+{% endblock %}

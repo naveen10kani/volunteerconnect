@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Updates{% endblock %}
+{% block content %}
+<div class="page-head" data-reveal><div><h1>Schedule updates</h1><p class="muted">Changes from coordinators, newest first.</p></div></div>
+<section class="panel" data-reveal>{% for a in items %}<div class="row note {{ a.kind }}"><span class="roster-row"><span class="ava"><svg class="ico sm" aria-hidden="true"><use href="#i-bell"/></svg></span><span>{{ a.message }}{% if a.shift %} <a href="{% url 'shift_detail' a.shift_id %}">View shift →</a>{% endif %}</span></span><small class="muted">{{ a.created_at|date:"j M H:i" }}</small></div>
+{% empty %}<div class="empty"><span class="emo" aria-hidden="true">🔕</span><h3>All quiet</h3><p>Schedule changes will appear here as they happen.</p><a class="btn ghost sm" href="{% url 'shifts' %}">Browse shifts</a></div>{% endfor %}</section>
+{% endblock %}

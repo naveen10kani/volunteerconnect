@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="page-head" data-reveal><div><h1>Audit log</h1><p class="muted">Every accepted and rejected action, with actor, time, old and new state.</p></div></div>
+<form class="filters" method="get" data-reveal><input type="search" name="q" placeholder="Search message or user" value="{{ f.q }}">
+<select name="result"><option value="">Any result</option><option value="accepted" {% if f.result == "accepted" %}selected{% endif %}>Accepted</option><option value="rejected" {% if f.result == "rejected" %}selected{% endif %}>Rejected</option></select>
+<select name="action"><option value="">Any action</option>{% for a in actions %}<option {% if f.action == a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select><button class="btn sm" type="submit">Filter</button></form>
+<section class="panel scroll" data-reveal><table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Result</th><th>Old</th><th>New</th><th>Note</th></tr></thead><tbody>
+{% for a in rows %}<tr><td>{{ a.created_at|date:"j M H:i:s" }}</td><td>{{ a.actor.username|default:"system" }}</td><td><code>{{ a.action }} #{{ a.entity_id }}</code></td><td><span class="pill {{ a.result }}">{{ a.result }}</span></td><td><code>{{ a.old_state }}</code></td><td><code>{{ a.new_state }}</code></td><td>{{ a.message }}</td></tr>
+{% empty %}<tr><td colspan="7" class="muted">No audit entries match.</td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

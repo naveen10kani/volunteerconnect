@@ -1,0 +1,66 @@
+{% if user.profile.is_staffish %}
+<section class="stats">
+  <div class="stat">
+    <span class="stat-ico"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg></span>
+    <small>Upcoming shifts</small><b data-count="{{ stats.shifts }}">{{ stats.shifts }}</b>
+  </div>
+  <div class="stat ring-stat">
+    <span class="stat-ico"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></span>
+    <small>Seats filled</small>
+    <div class="ring" data-ring style="--pct:{{ stats.fill }}"><span>{{ stats.fill }}%</span></div>
+  </div>
+  <div class="stat warn">
+    <span class="stat-ico"><svg class="ico" aria-hidden="true"><use href="#i-seat"/></svg></span>
+    <small>Open seats</small><b data-count="{{ stats.open }}" data-flip="stat-open">{{ stats.open }}</b>
+    <div class="bar"><i style="width:{{ stats.fill }}%"></i></div>
+  </div>
+  <div class="stat">
+    <span class="stat-ico"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span>
+    <small>On waitlists</small><b data-count="{{ stats.waiting }}">{{ stats.waiting }}</b>
+  </div>
+  <a class="stat link {% if stats.pending %}hot{% endif %}" href="{% url 'roles' %}">
+    <span class="stat-ico"><svg class="ico" aria-hidden="true"><use href="#i-badge"/></svg></span>
+    <small>Role requests</small><b data-count="{{ stats.pending }}">{{ stats.pending }}</b>
+  </a>
+</section>
+
+<div class="grid2">
+  <section class="panel">
+    <h2 class="h-ico"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>Fill by zone</h2>
+    {% for z in zones %}<div class="zone-row" style="--zone:{{ z.zone.color }}"><span><b>{{ z.zone.name }}</b><small class="muted">{{ z.n }} shift{{ z.n|pluralize }}</small></span><div class="bar"><i style="width:{{ z.pct }}%"></i></div><b>{{ z.filled }}/{{ z.cap }}</b></div>{% empty %}<p class="muted">No zones yet.</p>{% endfor %}
+    <div class="row"><span><b>{{ stats.open }} seats still open</b><small class="muted">across every upcoming shift</small></span><a class="btn ghost sm" href="{% url 'shift_new' %}">Fill them</a></div>
+  </section>
+  <section class="panel">
+    <h2 class="h-ico"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg>Needs people in the next 48 hours</h2>
+    {% for s in attention %}<a class="row" href="{% url 'shift_detail' s.id %}"><span><b>{{ s.title }}</b><small class="muted">{{ s.zone.name }} · {{ s.start|date:"D H:i" }}</small></span><span class="tile warn sm">{{ s.vacant }}</span></a>
+    {% empty %}<div class="empty"><span class="emo" aria-hidden="true">🎉</span><h3>Every shift is staffed</h3><p>Nothing needs people in the next two days.</p></div>{% endfor %}
+  </section>
+</div>
+
+<section class="panel">
+  <h2 class="h-ico"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg>Latest activity</h2>
+  <div class="timeline">
+    {% for a in recent %}<div class="tl act {{ a.result }}"><div class="who">
+      <span><b>{{ a.action }}</b>{% if a.message %} <span class="muted">{{ a.message }}</span>{% endif %}</span>
+      <small class="muted">{{ a.actor.username|default:"system" }} · {{ a.created_at|date:"H:i:s" }}</small></div></div>
+    {% empty %}<p class="muted">Nothing has happened yet.</p>{% endfor %}
+  </div>
+</section>
+{% else %}
+<div class="grid2">
+  <section class="panel">
+    <h2 class="h-ico"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>My upcoming shifts</h2>
+    {% for r in my_signups %}<a class="row" href="{% url 'shift_detail' r.shift.id %}" style="--zone:{{ r.shift.zone.color }}"><span class="roster-row"><span class="ava">{{ r.shift.title|slice:":1"|upper }}</span><span><b>{{ r.shift.title }}</b><small class="muted">{{ r.shift.zone.name }} · {{ r.shift.start|date:"D j M, H:i" }}</small></span></span><span class="pill {{ r.status }}">{{ r.get_status_display }}</span></a>
+    {% empty %}<div class="empty"><span class="emo" aria-hidden="true">🗓️</span><h3>No shifts yet</h3><p>Pick one that fits your week.</p><a class="btn sm" href="{% url 'shifts' %}">Find a shift</a></div>{% endfor %}
+  </section>
+  <section class="panel">
+    <h2 class="h-ico"><svg class="ico" aria-hidden="true"><use href="#i-seat"/></svg>Open seats you can take</h2>
+    {% for s in open_shifts %}<a class="row" href="{% url 'shift_detail' s.id %}" style="--zone:{{ s.zone.color }}"><span><b>{{ s.title }}</b><small class="muted">{{ s.zone.name }} · {{ s.start|date:"D j M, H:i" }}</small></span><span class="tile {% if s.vacant <= 1 %}warn{% endif %} sm" data-flip="d{{ s.id }}">{{ s.vacant }}</span></a>
+    {% empty %}<div class="empty"><span class="emo" aria-hidden="true">🪑</span><h3>No open seats right now</h3><p>New shifts land on the board every day — check back soon.</p><a class="btn ghost sm" href="{% url 'shifts' %}">See all shifts</a></div>{% endfor %}
+  </section>
+</div>
+{% endif %}
+<section class="panel">
+  <h2 class="h-ico"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>Schedule changes</h2>
+  {% for a in updates %}<div class="row note {{ a.kind }}"><span>{{ a.message }}</span><small class="muted">{{ a.created_at|date:"j M H:i" }}</small></div>{% empty %}<p class="muted">No announcements yet.</p>{% endfor %}
+</section>

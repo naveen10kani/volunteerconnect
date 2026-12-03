@@ -1,0 +1,26 @@
+{% for s in cards %}
+<article class="shift" style="--zone:{{ s.zone.color }}" data-id="{{ s.id }}"
+         data-start="{{ s.start|date:'c' }}" data-vacant="{{ s.vacant }}" data-title="{{ s.title }}">
+  <div class="when"><b>{{ s.start|date:"D" }}</b><span class="day">{{ s.start|date:"j" }}</span><small>{{ s.start|date:"M" }}</small></div>
+  <div class="body">
+    <div class="meta">
+      <span class="zone-tag"><svg class="ico sm" aria-hidden="true"><use href="#i-pin"/></svg> {{ s.zone.name }}</span>
+      {% if s.required_skill != "general" %}<span class="skill-tag {% if not s.skill_ok %}lock{% endif %}">{{ s.get_required_skill_display }}{% if not s.skill_ok %} · needs approval{% endif %}</span>{% endif %}
+      {% if s.mine %}<span class="pill {{ s.mine }}">{{ s.mine|capfirst }}</span>{% endif %}
+    </div>
+    <h3><a href="{% url 'shift_detail' s.id %}">{{ s.title }}</a></h3>
+    <p class="muted">{{ s.event.title }} · {{ s.start|date:"H:i" }}–{{ s.end|date:"H:i" }}</p>
+    <div class="pips" data-filled="{{ s.confirmed }}" data-cap="{{ s.capacity }}" role="img" aria-label="{{ s.confirmed }} of {{ s.capacity }} seats filled"></div>
+  </div>
+  <div class="side">
+    <div class="vac {% if s.is_full %}full{% elif s.vacant <= 1 %}warn{% endif %}" title="Open seats">
+      <span class="tile" data-flip="{{ s.id }}-v">{{ s.vacant }}</span><small>open{% if s.waiting %} · {{ s.waiting }} waiting{% endif %}</small>
+    </div>
+    {% if s.mine == "confirmed" %}<form data-action method="post" action="{% url 'act_withdraw' s.id %}">{% csrf_token %}<button class="btn ghost sm" type="submit"><span class="ok-dot"></span>Going · Withdraw</button></form>
+    {% elif s.mine == "waitlisted" %}<form data-action method="post" action="{% url 'act_withdraw' s.id %}">{% csrf_token %}<button class="btn ghost sm" type="submit">Waitlisted · Leave</button></form>
+    {% else %}<form data-action method="post" action="{% url 'act_signup' s.id %}">{% csrf_token %}<button class="btn sm" type="submit">{% if s.is_full %}Join waitlist{% else %}Sign up{% endif %}</button></form>{% endif %}
+  </div>
+</article>
+{% empty %}
+<div class="empty"><span class="emo" aria-hidden="true">🔍</span><h3>No shifts match these filters</h3><p>Clear a filter or widen the date to see more shifts.</p><a class="btn ghost sm" href="{% url 'shifts' %}">Reset filters</a></div>
+{% endfor %}

@@ -1,0 +1,40 @@
+<div class="head-actions live-actions">
+    {% if s.mine %}<form data-action method="post" action="{% url 'act_withdraw' s.id %}">{% csrf_token %}<button class="btn ghost" type="submit">Withdraw</button></form>
+    {% else %}<form data-action method="post" action="{% url 'act_signup' s.id %}">{% csrf_token %}<button class="btn" type="submit"><svg class="ico sm" aria-hidden="true"><use href="#i-check"/></svg>{% if s.is_full %}Join waitlist{% else %}Sign up{% endif %}</button></form>{% endif %}
+    {% if s.manageable %}<a class="btn ghost" href="{% url 'shift_edit' s.id %}">Edit shift</a>{% endif %}
+  </div>
+<div class="grid2">
+  <section class="panel">
+    <div class="split"><h2 class="h-ico"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg>Roster</h2>
+      <div class="vac {% if s.is_full %}full{% elif s.vacant <= 1 %}warn{% endif %}"><span class="tile" data-flip="d-{{ s.id }}">{{ s.vacant }}</span><small>open of {{ s.capacity }}</small></div></div>
+    <div class="pips big" data-filled="{{ s.confirmed }}" data-cap="{{ s.capacity }}" role="img" aria-label="{{ s.confirmed }} of {{ s.capacity }} seats filled"></div>
+    {% for r in confirmed %}
+    <div class="row"><span class="roster-row"><span class="ava">{{ r.volunteer.profile.name|slice:":1"|upper }}</span>
+      <span><b>{{ r.volunteer.profile.name }}</b><small class="muted">joined {{ r.created_at|date:"j M H:i" }}</small></span></span>
+      {% if s.manageable %}<form data-action method="post" action="{% url 'act_attendance' r.id %}">{% csrf_token %}<input type="hidden" name="present" value="{% if r.attendance.present %}0{% else %}1{% endif %}"><button class="pill {% if r.attendance.present %}confirmed{% else %}idle{% endif %}" type="submit">{% if r.attendance.present %}✓ Present{% else %}Mark present{% endif %}</button></form>
+      {% elif r.attendance.present %}<span class="pill confirmed">✓ Present</span>{% endif %}</div>
+    {% empty %}<div class="empty"><span class="emo" aria-hidden="true">🙋</span><h3>Nobody yet</h3><p>Be the first to sign up — seats flip live for everyone watching.</p></div>{% endfor %}
+    {% if waitlist %}<h3 class="h-ico"><svg class="ico sm" aria-hidden="true"><use href="#i-clock"/></svg>Waitlist</h3>{% for r in waitlist %}<div class="row"><span class="roster-row"><span class="ava">{{ r.volunteer.profile.name|slice:":1"|upper }}</span><span><b>{{ r.volunteer.profile.name }}</b><small class="muted">#{{ forloop.counter }} in line</small></span></span><span class="pill waitlisted">Waiting</span></div>{% endfor %}{% endif %}
+    {% if history and s.manageable %}<h3>Withdrawn</h3>{% for r in history %}<div class="row dim"><span>{{ r.volunteer.profile.name }}</span><small class="muted">{{ r.updated_at|date:"j M H:i" }}</small></div>{% endfor %}{% endif %}
+  </section>
+  <div class="stack">
+    {% if s.manageable %}
+    <section class="panel">
+      <h2 class="h-ico"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Coordinator tools</h2>
+      <form class="inline" data-action method="post" action="{% url 'act_capacity' s.id %}">{% csrf_token %}<label>Capacity<input type="number" name="capacity" min="1" max="500" value="{{ s.capacity }}"></label><button class="btn sm" type="submit">Update capacity</button></form>
+      <p class="muted sm-text">Lowering capacity moves the latest sign-ups to the waitlist. Nothing is deleted.</p>
+      <form class="inline" data-action method="post" action="{% url 'act_assign' s.id %}">{% csrf_token %}<label>Assign volunteer<select name="volunteer"><option value="">Choose…</option>{% for v in volunteers %}<option value="{{ v.id }}">{{ v.profile.name }} ({{ v.username }})</option>{% endfor %}</select></label><button class="btn sm" type="submit">Assign</button></form>
+      <form data-action method="post" action="{% url 'act_announce' s.id %}">{% csrf_token %}<label>Announce to this shift<input name="message" maxlength="300" placeholder="e.g. Report to gate B instead"></label>
+        <input type="hidden" name="kind" value="change"><button class="btn ghost sm" type="submit"><svg class="ico sm" aria-hidden="true"><use href="#i-bell"/></svg>Send announcement</button></form>
+    </section>
+    {% endif %}
+    <section class="panel">
+      <h2 class="h-ico"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>Announcements</h2>
+      {% for a in notes %}<div class="row note {{ a.kind }}"><span>{{ a.message }}</span><small class="muted">{{ a.created_at|date:"j M H:i" }}</small></div>{% empty %}<p class="muted">No announcements for this shift.</p>{% endfor %}</section>
+    {% if s.manageable %}<section class="panel">
+      <h2 class="h-ico"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Audit trail</h2>
+      <div class="timeline">
+      {% for a in audit %}<div class="tl act {{ a.result }}"><div class="who"><span><b>{{ a.action }}</b> <small class="muted">{{ a.message }}</small></span><small class="muted">{{ a.actor.username|default:"system" }} · {{ a.created_at|date:"H:i:s" }}</small></div></div>
+      {% empty %}<p class="muted">No activity yet.</p>{% endfor %}</div></section>{% endif %}
+  </div>
+</div>

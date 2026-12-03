@@ -1,0 +1,117 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}VolunteerConnect{% endblock %} · Live Shift Planner</title>
+<meta name="description" content="VolunteerConnect — live volunteer shift rostering with instant seat updates, waitlists and audit trail.">
+<meta name="theme-color" content="#0d1120">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('vc-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="{% static 'planner/app.css' %}">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<script>setTimeout(function(){document.querySelectorAll('[data-reveal]:not(.in)').forEach(function(e){e.classList.add('in')})},1800);</script>
+</head>
+<body data-auth="{% if user.is_authenticated %}1{% endif %}" data-staff="{% if user.is_authenticated and user.profile.is_staffish %}1{% endif %}">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.6 6h.01M4.6 12h.01M4.6 18h.01"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/></symbol>
+<symbol id="i-seat" viewBox="0 0 24 24"><path d="M6.5 4v8a2.5 2.5 0 0 0 2.5 2.5h6A2.5 2.5 0 0 0 17.5 12V4"/><path d="M5 14.5h14l-1.2 5.5H6.2z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9.5" cy="8.5" r="3.2"/><path d="M3.5 19.5c1-3.2 3.3-4.8 6-4.8s5 1.6 6 4.8"/><path d="M16.4 5.7a3.2 3.2 0 0 1 0 5.6M17.6 15.1c1.9.8 3.1 2.2 3.6 4.4"/></symbol>
+<symbol id="i-badge" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 17.4c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.2 9.5a5.8 5.8 0 1 1 11.6 0c0 4.6 1.8 5.7 1.8 5.7H4.4s1.8-1.1 1.8-5.7"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.6 4.6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.4 5 6.1v5.4c0 4.3 3 7.4 7 9.1 4-1.7 7-4.8 7-9.1V6.1z"/><path d="m9 12 2.2 2.2 4.3-4.6"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 3 5.5 13.6h5.2L10 21l7.8-10.7h-5.2z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M12.5 6l6 6-6 6"/></symbol>
+<symbol id="i-cmd" viewBox="0 0 24 24"><path d="M9 6.5a2.5 2.5 0 1 0-2.5 2.5H9zm0 0h6m0 0a2.5 2.5 0 1 0 2.5-2.5V6.5zm0 0v11m0 0H6.5m2.5 0a2.5 2.5 0 1 1-2.5 2.5v-2.5zm7 0h2.5m-2.5 0a2.5 2.5 0 1 0 2.5 2.5v-2.5zm0 0v-2.5"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .9-1 1.6v.4"/><path d="M12 17.2h.01"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-6.1 6.5-11a6.5 6.5 0 1 0-13 0C5.5 14.9 12 21 12 21z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V5M16 20v-7M21 20H3.5"/></symbol>
+</defs></svg>
+
+<!-- ambient background: aurora blobs + grid + noise + particle field -->
+<div class="bg" aria-hidden="true">
+  <i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i><i class="aur a4"></i>
+  <div class="bg-grid"></div><div class="bg-beam"></div><div class="bg-noise"></div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="scroll-bar" aria-hidden="true"></div>
+
+{% if user.is_authenticated %}
+<header class="top">
+  <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark" aria-hidden="true"></span>VolunteerConnect</a>
+  <nav class="nav" id="nav">
+    <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+    <a href="{% url 'shifts' %}" {% if request.resolver_match.url_name in 'shifts shift_detail' %}aria-current="page"{% endif %}>Shifts</a>
+    <a href="{% url 'roles' %}" {% if request.resolver_match.url_name == 'roles' %}aria-current="page"{% endif %}>My roles</a>
+    <a href="{% url 'updates' %}" {% if request.resolver_match.url_name == 'updates' %}aria-current="page"{% endif %}>Updates{% if unread_changes %}<b class="badge" id="unread-badge">{{ unread_changes }}</b>{% else %}<b class="badge" id="unread-badge" hidden>0</b>{% endif %}</a>
+    {% if user.profile.is_staffish %}<a href="{% url 'events' %}" {% if request.resolver_match.url_name in 'events event_edit' %}aria-current="page"{% endif %}>Events</a><a href="{% url 'audit' %}" {% if request.resolver_match.url_name == 'audit' %}aria-current="page"{% endif %}>Audit log</a>{% endif %}
+  </nav>
+  <div class="top-right">
+    <span class="live" id="live-pill" data-state="live" data-version="{{ live_version|default:0 }}" role="status"><i></i><span id="live-text">Live</span></span>
+    <button class="icon-btn" id="cmdk-btn" type="button" data-open-cmdk aria-label="Open command menu" title="Command menu (Ctrl + K)"><svg class="ico sm" aria-hidden="true"><use href="#i-search"/></svg></button>
+    <button class="icon-btn" id="help-btn" type="button" data-open-shortcuts aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><svg class="ico sm" aria-hidden="true"><use href="#i-help"/></svg></button>
+    <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme (t)">◐</button>
+    <details class="me"><summary><span class="avatar">{{ user.profile.name|slice:":1"|upper }}</span></summary>
+      <div class="me-pop"><strong>{{ user.profile.name }}</strong><small>{{ user.profile.get_role_display }}</small>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost sm" type="submit">Sign out</button></form></div></details>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+</header>
+<div class="banner" id="stale-banner" hidden>Connection lost. Showing data from <b id="stale-time">—</b>. Retrying automatically…</div>
+{% endif %}
+
+<main class="wrap">{% block content %}{% endblock %}
+<footer class="foot">
+  <span>VolunteerConnect · live shift planner · synthetic demo data only</span>
+  <span class="keys"><button class="btn ghost sm" type="button" data-open-shortcuts>Shortcuts</button> <kbd>Ctrl</kbd><kbd>K</kbd> command menu <span>·</span> <kbd>/</kbd> search</span>
+</footer>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite">
+  {% for m in messages %}<div class="toast {{ m.tags }}" data-seed>{{ m }}</div>{% endfor %}
+</div>
+
+<!-- command menu -->
+<div class="cmdk" id="cmdk" hidden>
+  <div class="cmdk-back"></div>
+  <div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Command menu">
+    <div class="cmdk-head"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="cmdk-input" type="text" placeholder="Search pages and actions…" autocomplete="off" spellcheck="false" aria-label="Search commands"></div>
+    <ul id="cmdk-list" role="listbox" aria-label="Commands"></ul>
+    <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+
+<!-- keyboard shortcuts -->
+<div class="modal" id="shortcuts" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <button class="icon-btn modal-close" type="button" data-close-modal aria-label="Close">✕</button>
+    <h2 id="shortcuts-title"><svg class="ico lg" aria-hidden="true"><use href="#i-bolt"/></svg>Keyboard shortcuts</h2>
+    <p class="muted">Move faster while you coordinate shifts. Everything still works with the mouse.</p>
+    <div class="short-grid">
+      <span>Open the command menu</span><span class="keys"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+      <span>Search the shift board</span><span class="keys"><kbd>/</kbd></span>
+      <span>Toggle light / dark theme</span><span class="keys"><kbd>T</kbd></span>
+      <span>Show this help</span><span class="keys"><kbd>?</kbd></span>
+      <span>Go to dashboard · shifts · roles · updates</span><span class="keys"><kbd>G</kbd> then <kbd>D</kbd>/<kbd>S</kbd>/<kbd>R</kbd>/<kbd>U</kbd></span>
+      <span>Go to events · audit log (coordinators)</span><span class="keys"><kbd>G</kbd> then <kbd>E</kbd>/<kbd>A</kbd></span>
+      <span>Close any overlay or dialog</span><span class="keys"><kbd>Esc</kbd></span>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script src="{% static 'planner/app.js' %}" defer></script>
+</body>
+</html>
